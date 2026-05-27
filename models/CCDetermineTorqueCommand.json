@@ -1,0 +1,48 @@
+{
+  "name": "CCDetermineTorqueCommand",
+  "includes": [
+    "control/CCCalcSpeedError.hpp",
+    "control/CCCalcControlTorque.hpp",
+    "FuncModule.hpp"
+  ],
+  "ports": {
+    "Input": [
+      "double virtualTargetSpeed = 0.0;",
+      "double currentSpeed = 0.0;",
+      "bool pauseControl = false;"
+    ],
+    "Output": [
+      "double torqueCommand = 0.0;"
+    ],
+    "Param": [
+      "double Kp = 0.0;",
+      "double minTorque = 0.0;",
+      "double maxTorque = 0.0;"
+    ],
+    "State": [],
+    "Sub": [
+      "CCCalcSpeedError speedError;",
+      "CCCalcControlTorque controlTorque;"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "node": "speedError",
+      "type": "CCCalcSpeedError",
+      "inputs": {
+        "virtualTarget": "input.virtualTargetSpeed",
+        "currentSpeed": "input.currentSpeed"
+      }
+    },
+    {
+      "node": "controlTorque",
+      "type": "CCCalcControlTorque",
+      "inputs": {
+        "speedError": "speedErrorOut.speedError"
+      }
+    }
+  ],
+  "outputs": {
+    "torqueCommand": "controlTorqueOut.torque"
+  }
+}

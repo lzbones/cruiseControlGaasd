@@ -1,0 +1,38 @@
+{
+  "name": "CCDetermineNextCooldownTimer",
+  "includes": [
+    "control/CCUpdateCooldownTimer.hpp",
+    "FuncModule.hpp"
+  ],
+  "ports": {
+    "Input": [
+      "bool isNewControlSession = false;",
+      "double cooldownTimer = 0.0;",
+      "double dt = 0.0;",
+      "bool isTriggered = false;"
+    ],
+    "Output": [
+      "double nextTimer = 0.0;"
+    ],
+    "Param": [
+      "double cooldownTime = 0.0;"
+    ],
+    "State": [],
+    "Sub": [
+      "CCUpdateCooldownTimer updateCooldown;"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "node": "updateCooldown",
+      "type": "CCUpdateCooldownTimer",
+      "inputs": {
+        "currentTimer": "input.cooldownTimer",
+        "dt": "input.dt"
+      }
+    }
+  ],
+  "outputs": {
+    "nextTimer": "updateCooldownOut.result"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "CCCalcNewVirtualTarget",
+  "includes": [
+    "control/CCCalcTargetDeviation.hpp",
+    "control/CCUpdateVirtualTarget.hpp",
+    "control/CCLimitVirtualTarget.hpp",
+    "FuncModule.hpp"
+  ],
+  "ports": {
+    "Input": [
+      "double targetSpeed = 0.0;",
+      "double currentSpeed = 0.0;",
+      "double virtualTargetSpeed = 0.0;"
+    ],
+    "Output": [
+      "double result = 0.0;"
+    ],
+    "Param": [
+      "double rho = 0.0;",
+      "double maxOffset = 0.0;"
+    ],
+    "State": [],
+    "Sub": [
+      "CCCalcTargetDeviation devCalc;",
+      "CCUpdateVirtualTarget targetUpd;",
+      "CCLimitVirtualTarget targetLim;"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "node": "devCalc",
+      "type": "CCCalcTargetDeviation",
+      "inputs": {
+        "targetSpeed": "input.targetSpeed",
+        "currentSpeed": "input.currentSpeed"
+      }
+    },
+    {
+      "node": "targetUpd",
+      "type": "CCUpdateVirtualTarget",
+      "inputs": {
+        "virtualTargetSpeed": "input.virtualTargetSpeed",
+        "targetDeviation": "devCalcOut.deviation"
+      }
+    },
+    {
+      "node": "targetLim",
+      "type": "CCLimitVirtualTarget",
+      "inputs": {
+        "virtualTarget": "targetUpdOut.result",
+        "targetSpeed": "input.targetSpeed"
+      }
+    }
+  ],
+  "outputs": {
+    "result": "targetLimOut.result"
+  }
+}

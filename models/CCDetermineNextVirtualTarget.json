@@ -1,0 +1,41 @@
+{
+  "name": "CCDetermineNextVirtualTarget",
+  "includes": [
+    "control/CCCalcNewVirtualTarget.hpp",
+    "FuncModule.hpp"
+  ],
+  "ports": {
+    "Input": [
+      "bool isNewControlSession = false;",
+      "double targetSpeed = 0.0;",
+      "double currentSpeed = 0.0;",
+      "double virtualTargetSpeed = 0.0;",
+      "bool isTriggered = false;"
+    ],
+    "Output": [
+      "double nextTarget = 0.0;"
+    ],
+    "Param": [
+      "double rho = 0.0;",
+      "double maxOffset = 0.0;"
+    ],
+    "State": [],
+    "Sub": [
+      "CCCalcNewVirtualTarget calcNewVirtual;"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "node": "calcNewVirtual",
+      "type": "CCCalcNewVirtualTarget",
+      "inputs": {
+        "targetSpeed": "input.targetSpeed",
+        "currentSpeed": "input.currentSpeed",
+        "virtualTargetSpeed": "input.virtualTargetSpeed"
+      }
+    }
+  ],
+  "outputs": {
+    "nextTarget": "calcNewVirtualOut.result"
+  }
+}

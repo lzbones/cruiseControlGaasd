@@ -1,0 +1,105 @@
+{
+  "name": "CCSppvtStep",
+  "includes": [
+    "control/CCDetermineTriggered.hpp",
+    "control/CCDetermineNextCooldownTimer.hpp",
+    "control/CCDetermineNextVirtualTarget.hpp",
+    "control/CCDetermineNextStepIndex.hpp",
+    "control/CCDetermineTorqueCommand.hpp",
+    "FuncModule.hpp"
+  ],
+  "ports": {
+    "Input": [
+      "double currentSpeed = 0.0;",
+      "double targetSpeed = 0.0;",
+      "double currentAcceleration = 0.0;",
+      "double dt = 0.0;",
+      "bool pauseControl = false;",
+      "bool isNewControlSession = false;"
+    ],
+    "Output": [
+      "double torqueCommand = 0.0;",
+      "double activeVirtualTarget = 0.0;"
+    ],
+    "Param": [
+      "double Kp = 0.0;",
+      "double rho = 0.0;",
+      "double delta = 0.0;",
+      "double maxOffset = 0.0;",
+      "double cooldownTime = 0.0;",
+      "double maxTorque = 0.0;",
+      "double minTorque = 0.0;"
+    ],
+    "State": [
+      "double virtualTargetSpeed = 0.0;",
+      "int stepIndex = 0;",
+      "double cooldownTimer = 0.0;",
+      "bool controlActive = false;"
+    ],
+    "Sub": [
+      "CCDetermineTriggered determineTriggered;",
+      "CCDetermineNextCooldownTimer determineNextCooldownTimer;",
+      "CCDetermineNextVirtualTarget determineNextVirtualTarget;",
+      "CCDetermineNextStepIndex determineNextStepIndex;",
+      "CCDetermineTorqueCommand determineTorqueCommand;"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "node": "determineTriggered",
+      "type": "CCDetermineTriggered",
+      "inputs": {
+        "isNewControlSession": "input.isNewControlSession",
+        "cooldownTimer": "state_.cooldownTimer",
+        "dt": "input.dt",
+        "currentAcceleration": "input.currentAcceleration",
+        "currentSpeed": "input.currentSpeed",
+        "targetSpeed": "input.targetSpeed",
+        "pauseControl": "input.pauseControl"
+      }
+    },
+    {
+      "node": "determineNextCooldownTimer",
+      "type": "CCDetermineNextCooldownTimer",
+      "inputs": {
+        "isNewControlSession": "input.isNewControlSession",
+        "cooldownTimer": "state_.cooldownTimer",
+        "dt": "input.dt",
+        "isTriggered": "determineTriggeredOut.isTriggered"
+      }
+    },
+    {
+      "node": "determineNextVirtualTarget",
+      "type": "CCDetermineNextVirtualTarget",
+      "inputs": {
+        "isNewControlSession": "input.isNewControlSession",
+        "targetSpeed": "input.targetSpeed",
+        "currentSpeed": "input.currentSpeed",
+        "virtualTargetSpeed": "state_.virtualTargetSpeed",
+        "isTriggered": "determineTriggeredOut.isTriggered"
+      }
+    },
+    {
+      "node": "determineNextStepIndex",
+      "type": "CCDetermineNextStepIndex",
+      "inputs": {
+        "isNewControlSession": "input.isNewControlSession",
+        "stepIndex": "state_.stepIndex",
+        "isTriggered": "determineTriggeredOut.isTriggered"
+      }
+    },
+    {
+      "node": "determineTorqueCommand",
+      "type": "CCDetermineTorqueCommand",
+      "inputs": {
+        "virtualTargetSpeed": "state_.virtualTargetSpeed",
+        "currentSpeed": "input.currentSpeed",
+        "pauseControl": "input.pauseControl"
+      }
+    }
+  ],
+  "outputs": {
+    "torqueCommand": "determineTorqueCommandOut.torqueCommand",
+    "activeVirtualTarget": "determineNextVirtualTargetOut.nextTarget"
+  }
+}

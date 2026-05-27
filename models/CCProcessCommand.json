@@ -1,0 +1,118 @@
+{
+  "name": "CCProcessCommand",
+  "includes": [
+    "decision/CCCheckSpeedSubstate.hpp",
+    "decision/CCCheckSystemSubstate.hpp",
+    "decision/CCDetermineState.hpp",
+    "decision/CCEvaluateDecision.hpp",
+    "decision/CCDetermineNextTarget.hpp",
+    "decision/CCDetermineNextActive.hpp",
+    "decision/CCDetermineNextLastTarget.hpp",
+    "FuncModule.hpp"
+  ],
+  "ports": {
+    "Input": [
+      "double currentSpeed = 0.0;",
+      "bool isBrakePressed = false;",
+      "bool isThrottlePressed = false;",
+      "bool hasHistoryTarget = false;",
+      "bool controlActive = false;",
+      "DriverCommand driverCommand = COMMAND_NONE;",
+      "double dt = 0.0;"
+    ],
+    "Output": [
+      "DecisionResult decision = RESULT_NONE;",
+      "SystemState nextState = SYS_STATE_S3;",
+      "double updatedTargetSpeed = 0.0;"
+    ],
+    "Param": [
+      "double minSpeed = 0.0;",
+      "double maxSpeed = 0.0;",
+      "double lowSpeedTimeout = 0.0;",
+      "double deltaSpeedStep = 0.0;"
+    ],
+    "State": [
+      "SystemState currentState = SYS_STATE_S3;",
+      "double targetSpeed = 0.0;",
+      "double lastTargetSpeed = 0.0;",
+      "double lowSpeedTimer = 0.0;"
+    ],
+    "Sub": [
+      "CCCheckSpeedSubstate checkSpeedSubstate;",
+      "CCCheckSystemSubstate checkSystemSubstate;",
+      "CCDetermineState determineState;",
+      "CCEvaluateDecision evaluateDecision;",
+      "CCDetermineNextTarget determineNextTarget;",
+      "CCDetermineNextActive determineNextActive;",
+      "CCDetermineNextLastTarget determineNextLastTarget;"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "node": "checkSpeedSubstate",
+      "type": "CCCheckSpeedSubstate",
+      "inputs": {
+        "currentSpeed": "input.currentSpeed"
+      }
+    },
+    {
+      "node": "checkSystemSubstate",
+      "type": "CCCheckSystemSubstate",
+      "inputs": {
+        "controlActive": "input.controlActive",
+        "isThrottlePressed": "input.isThrottlePressed",
+        "hasHistoryTarget": "input.hasHistoryTarget"
+      }
+    },
+    {
+      "node": "determineState",
+      "type": "CCDetermineState",
+      "inputs": {
+        "speedSubstate": "checkSpeedSubstateOut.result",
+        "systemSubstate": "checkSystemSubstateOut.result"
+      }
+    },
+    {
+      "node": "evaluateDecision",
+      "type": "CCEvaluateDecision",
+      "inputs": {
+        "determinedState": "state_.currentState",
+        "lowSpeedTimer": "state_.lowSpeedTimer",
+        "driverCommand": "input.driverCommand"
+      }
+    },
+    {
+      "node": "determineNextTarget",
+      "type": "CCDetermineNextTarget",
+      "inputs": {
+        "result": "evaluateDecisionOut.result",
+        "currentSpeed": "input.currentSpeed",
+        "targetSpeed": "state_.targetSpeed",
+        "lastTargetSpeed": "state_.lastTargetSpeed"
+      }
+    },
+    {
+      "node": "determineNextActive",
+      "type": "CCDetermineNextActive",
+      "inputs": {
+        "result": "evaluateDecisionOut.result",
+        "currentActive": "input.controlActive"
+      }
+    },
+    {
+      "node": "determineNextLastTarget",
+      "type": "CCDetermineNextLastTarget",
+      "inputs": {
+        "result": "evaluateDecisionOut.result",
+        "determinedState": "state_.currentState",
+        "targetSpeed": "state_.targetSpeed",
+        "lastTargetSpeed": "state_.lastTargetSpeed"
+      }
+    }
+  ],
+  "outputs": {
+    "decision": "evaluateDecisionOut.result",
+    "nextState": "determineStateNextOut.result",
+    "updatedTargetSpeed": "state_.targetSpeed"
+  }
+}

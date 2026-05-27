@@ -1,0 +1,41 @@
+{
+  "name": "CCDetermineTriggered",
+  "includes": [
+    "control/CCCheckTargetChange.hpp",
+    "FuncModule.hpp"
+  ],
+  "ports": {
+    "Input": [
+      "bool isNewControlSession = false;",
+      "double cooldownTimer = 0.0;",
+      "double dt = 0.0;",
+      "double currentAcceleration = 0.0;",
+      "double currentSpeed = 0.0;",
+      "double targetSpeed = 0.0;",
+      "bool pauseControl = false;"
+    ],
+    "Output": [
+      "bool isTriggered = false;"
+    ],
+    "Param": [
+      "double delta = 0.0;"
+    ],
+    "State": [],
+    "Sub": [
+      "CCCheckTargetChange checkTargetChange;"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "node": "checkTargetChange",
+      "type": "CCCheckTargetChange",
+      "inputs": {
+        "currentAcceleration": "input.currentAcceleration",
+        "cooldownTimer": "input.cooldownTimer"
+      }
+    }
+  ],
+  "outputs": {
+    "isTriggered": "checkTargetChangeOut.result"
+  }
+}

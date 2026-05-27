@@ -1,0 +1,80 @@
+{
+  "name": "CruiseControlSystem",
+  "includes": [
+    "decision/CCProcessCommand.hpp",
+    "math/CCCalcAcceleration.hpp",
+    "control/CCSppvtStep.hpp",
+    "FuncModule.hpp"
+  ],
+  "ports": {
+    "Input": [
+      "double currentSpeed = 0.0;",
+      "bool isBrakePressed = false;",
+      "bool isThrottlePressed = false;",
+      "DriverCommand driverCommand = COMMAND_NONE;",
+      "double dt = 0.0;"
+    ],
+    "Output": [
+      "double torqueCommand = 0.0;",
+      "double activeVirtualTarget = 0.0;",
+      "DecisionResult decision = RESULT_NONE;",
+      "SystemState nextState = SYS_STATE_S3;",
+      "double targetSpeed = 0.0;"
+    ],
+    "Param": [
+      "DecisionConfig decConfig;",
+      "SppvtConfig ctrlConfig;"
+    ],
+    "State": [
+      "bool controlActive = false;",
+      "bool isNewControlSession = false;"
+    ],
+    "Sub": [
+      "CCProcessCommand processCommand;",
+      "CCCalcAcceleration calcAcceleration;",
+      "CCSppvtStep sppvtStep;"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "node": "processCommand",
+      "type": "CCProcessCommand",
+      "inputs": {
+        "currentSpeed": "input.currentSpeed",
+        "isBrakePressed": "input.isBrakePressed",
+        "isThrottlePressed": "input.isThrottlePressed",
+        "hasHistoryTarget": "processCommandOut.lastTargetSpeed > 0.0",
+        "controlActive": "state_.controlActive",
+        "driverCommand": "input.driverCommand",
+        "dt": "input.dt"
+      }
+    },
+    {
+      "node": "calcAcceleration",
+      "type": "CCCalcAcceleration",
+      "inputs": {
+        "currentSpeed": "input.currentSpeed",
+        "dt": "input.dt"
+      }
+    },
+    {
+      "node": "sppvtStep",
+      "type": "CCSppvtStep",
+      "inputs": {
+        "currentSpeed": "input.currentSpeed",
+        "targetSpeed": "processCommandOut.updatedTargetSpeed",
+        "currentAcceleration": "calcAccelerationOut.acceleration",
+        "dt": "input.dt",
+        "pauseControl": "!state_.controlActive",
+        "isNewControlSession": "state_.isNewControlSession"
+      }
+    }
+  ],
+  "outputs": {
+    "torqueCommand": "sppvtStepOut.torqueCommand",
+    "activeVirtualTarget": "sppvtStepOut.activeVirtualTarget",
+    "decision": "processCommandOut.decision",
+    "nextState": "processCommandOut.nextState",
+    "targetSpeed": "processCommandOut.updatedTargetSpeed"
+  }
+}
